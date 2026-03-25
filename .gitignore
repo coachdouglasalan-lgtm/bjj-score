@@ -1,0 +1,9 @@
+node_modules/
+data.sqlite
+npm-debug.log*
+.env
+/.vscode/
+dist/
+coverage/
+*.local
+.DS_Store
