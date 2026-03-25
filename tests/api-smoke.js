@@ -6,7 +6,7 @@ function req(options, body) {
     const r = http.request(options, (res) => {
       let data = '';
       res.setEncoding('utf8');
-      res.on('data', (c) => data += c);
+      res.on('data', (c) => (data += c));
       res.on('end', () => resolve({ res, body: data }));
     });
     r.on('error', reject);
@@ -30,14 +30,32 @@ function req(options, body) {
 
     console.log('Logging in as admin (seeded)');
     const loginBody = JSON.stringify({ email: 'admin@bjj.local', password: 'adminpass' });
-    r = await req({ hostname: 'localhost', port: 3000, path: '/api/login', method: 'POST', headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(loginBody) } }, loginBody);
+    r = await req(
+      {
+        hostname: 'localhost',
+        port: 3000,
+        path: '/api/login',
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Content-Length': Buffer.byteLength(loginBody),
+        },
+      },
+      loginBody
+    );
     assert.strictEqual(r.res.statusCode, 200);
     const login = JSON.parse(r.body);
     assert.ok(login.token, 'token expected');
     console.log('Admin token acquired');
 
     console.log('Listing admin registrations with pagination (expected 200)');
-    r = await req({ hostname: 'localhost', port: 3000, path: '/api/admin/registrations?page=1&limit=5', method: 'GET', headers: { Authorization: 'Bearer ' + login.token } });
+    r = await req({
+      hostname: 'localhost',
+      port: 3000,
+      path: '/api/admin/registrations?page=1&limit=5',
+      method: 'GET',
+      headers: { Authorization: 'Bearer ' + login.token },
+    });
     assert.strictEqual(r.res.statusCode, 200);
     const list = JSON.parse(r.body);
     assert.ok(typeof list.total === 'number');

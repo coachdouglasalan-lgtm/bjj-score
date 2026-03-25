@@ -10,7 +10,7 @@ if (!fs.existsSync(migrationsDir)) {
   process.exit(1);
 }
 
-const files = fs.readdirSync(migrationsDir).filter(f => f.endsWith('.js'));
+const files = fs.readdirSync(migrationsDir).filter((f) => f.endsWith('.js'));
 const db = new sqlite3.Database(dbPath);
 
 db.serialize(() => {
@@ -27,14 +27,21 @@ db.serialize(() => {
 
   files.forEach((name, idx) => {
     db.get('SELECT COUNT(*) as cnt FROM knex_migrations WHERE name = ?', [name], (err, row) => {
-      if (err) { console.error('db error', err); return; }
+      if (err) {
+        console.error('db error', err);
+        return;
+      }
       if (row && row.cnt === 0) {
         const batch = 1;
         const t = new Date().toISOString();
-        db.run('INSERT INTO knex_migrations (name, batch, migration_time) VALUES (?, ?, ?)', [name, batch, t], (e) => {
-          if (e) console.error('insert error', e);
-          else console.log('Marked migration applied:', name);
-        });
+        db.run(
+          'INSERT INTO knex_migrations (name, batch, migration_time) VALUES (?, ?, ?)',
+          [name, batch, t],
+          (e) => {
+            if (e) console.error('insert error', e);
+            else console.log('Marked migration applied:', name);
+          }
+        );
       } else {
         console.log('Already recorded:', name);
       }

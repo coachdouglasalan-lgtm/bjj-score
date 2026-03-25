@@ -1,7 +1,7 @@
-exports.up = function(knex) {
-  return knex.schema.hasTable('payments').then(exists => {
+exports.up = function (knex) {
+  return knex.schema.hasTable('payments').then((exists) => {
     if (!exists) {
-      return knex.schema.createTable('payments', function(table) {
+      return knex.schema.createTable('payments', function (table) {
         table.text('id').primary();
         table.text('registrationId');
         table.text('athleteId');
@@ -19,6 +19,6 @@ exports.up = function(knex) {
   });
 };
 
-exports.down = function(knex) {
+exports.down = function (knex) {
   return knex.schema.dropTableIfExists('payments');
 };

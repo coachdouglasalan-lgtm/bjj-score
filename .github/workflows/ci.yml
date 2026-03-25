@@ -2,18 +2,41 @@ name: CI
 
 on:
   push:
+    branches: [master, deploy]
   pull_request:
+    branches: [master, deploy]
 
 jobs:
-  test:
+  build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Use Node.js
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Use Node.js 18
         uses: actions/setup-node@v4
         with:
           node-version: '18'
+
+      - name: Cache node modules
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-node-
+
       - name: Install dependencies
         run: npm ci
+
+      - name: Run linter
+        run: npm run lint
+
+      - name: Check code formatting
+        run: npm run format:check
+
+      - name: Run migrations (development)
+        run: npx knex --knexfile knexfile.js migrate:latest --env development
+
       - name: Run tests
         run: npm test

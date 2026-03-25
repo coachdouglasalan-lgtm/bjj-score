@@ -1,0 +1,25 @@
+{
+  "env": {
+    "node": true,
+    "es2021": true,
+    "browser": true
+  },
+  "extends": "eslint:recommended",
+  "parserOptions": {
+    "ecmaVersion": 12
+  },
+  "globals": {
+    "React": "readonly",
+    "ReactDOM": "readonly",
+    "localStorage": "readonly",
+    "window": "readonly",
+    "document": "readonly"
+  },
+  "rules": {
+    "no-unused-vars": "off",
+    "no-console": "off",
+    "no-inner-declarations": "off",
+    "no-empty": "off",
+    "no-undef": "off"
+  }
+}

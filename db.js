@@ -52,7 +52,7 @@ if (USE_PG) {
         weight TEXT,
         division TEXT,
         createdAt TEXT
-      )`
+      )`,
     ];
     for (const s of createStatements) {
       await pool.query(s);
@@ -61,8 +61,26 @@ if (USE_PG) {
     // seed competitions if empty
     const { rows } = await pool.query('SELECT COUNT(*)::int as cnt FROM competitions');
     if (rows && rows[0] && rows[0].cnt === 0) {
-      await pool.query('INSERT INTO competitions (id, name, date, location, description) VALUES ($1,$2,$3,$4,$5)', ['comp-1','Campeonato Estadual','2026-06-12','Ginásio Central','Campeonato aberto por categorias']);
-      await pool.query('INSERT INTO competitions (id, name, date, location, description) VALUES ($1,$2,$3,$4,$5)', ['comp-2','Copa Metropolitana','2026-08-05','Centro Esportivo','Categorias por faixa e peso']);
+      await pool.query(
+        'INSERT INTO competitions (id, name, date, location, description) VALUES ($1,$2,$3,$4,$5)',
+        [
+          'comp-1',
+          'Campeonato Estadual',
+          '2026-06-12',
+          'Ginásio Central',
+          'Campeonato aberto por categorias',
+        ]
+      );
+      await pool.query(
+        'INSERT INTO competitions (id, name, date, location, description) VALUES ($1,$2,$3,$4,$5)',
+        [
+          'comp-2',
+          'Copa Metropolitana',
+          '2026-08-05',
+          'Centro Esportivo',
+          'Categorias por faixa e peso',
+        ]
+      );
     }
 
     // seed admin user if none
@@ -73,33 +91,48 @@ if (USE_PG) {
       const adminPassword = 'adminpass';
       const passwordHash = bcrypt.hashSync(adminPassword, 10);
       const createdAt = new Date().toISOString();
-      await pool.query('INSERT INTO users (id, email, passwordHash, athleteId, role, createdAt) VALUES ($1,$2,$3,$4,$5,$6)', [adminId, adminEmail, passwordHash, null, 'admin', createdAt]);
+      await pool.query(
+        'INSERT INTO users (id, email, passwordHash, athleteId, role, createdAt) VALUES ($1,$2,$3,$4,$5,$6)',
+        [adminId, adminEmail, passwordHash, null, 'admin', createdAt]
+      );
       console.log('Seeded admin user:', adminEmail);
     }
   }
 
   // initialize but don't block export
-  init().catch(err => console.error('DB init error (pg):', err));
+  init().catch((err) => console.error('DB init error (pg):', err));
 
   // wrapper with callback-style methods similar to sqlite3 API used in server.js
   const db = {
     run(sql, params, cb) {
-      if (typeof params === 'function') { cb = params; params = []; }
-      pool.query(sql, params || [])
-        .then(res => cb && cb(null, res))
-        .catch(err => cb && cb(err));
+      if (typeof params === 'function') {
+        cb = params;
+        params = [];
+      }
+      pool
+        .query(sql, params || [])
+        .then((res) => cb && cb(null, res))
+        .catch((err) => cb && cb(err));
     },
     get(sql, params, cb) {
-      if (typeof params === 'function') { cb = params; params = []; }
-      pool.query(sql, params || [])
-        .then(res => cb && cb(null, res.rows[0]))
-        .catch(err => cb && cb(err));
+      if (typeof params === 'function') {
+        cb = params;
+        params = [];
+      }
+      pool
+        .query(sql, params || [])
+        .then((res) => cb && cb(null, res.rows[0]))
+        .catch((err) => cb && cb(err));
     },
     all(sql, params, cb) {
-      if (typeof params === 'function') { cb = params; params = []; }
-      pool.query(sql, params || [])
-        .then(res => cb && cb(null, res.rows))
-        .catch(err => cb && cb(err));
+      if (typeof params === 'function') {
+        cb = params;
+        params = [];
+      }
+      pool
+        .query(sql, params || [])
+        .then((res) => cb && cb(null, res.rows))
+        .catch((err) => cb && cb(err));
     },
     prepare(sql) {
       return {
@@ -108,16 +141,16 @@ if (USE_PG) {
           let cb = null;
           if (typeof args[args.length - 1] === 'function') cb = args.pop();
           const params = args;
-          pool.query(sql, params)
-            .then(res => cb && cb(null, res))
-            .catch(err => cb && cb(err));
-        }
+          pool
+            .query(sql, params)
+            .then((res) => cb && cb(null, res))
+            .catch((err) => cb && cb(err));
+        },
       };
-    }
+    },
   };
 
   module.exports = db;
-
 } else {
   // SQLite fallback (existing behavior)
   const sqlite3 = require('sqlite3').verbose();
@@ -171,9 +204,23 @@ if (USE_PG) {
     // Insert a sample competition if none exist
     db.get('SELECT COUNT(*) as cnt FROM competitions', (err, row) => {
       if (!err && row && row.cnt === 0) {
-        const stmt = db.prepare('INSERT INTO competitions (id, name, date, location, description) VALUES (?, ?, ?, ?, ?)');
-        stmt.run('comp-1', 'Campeonato Estadual', '2026-06-12', 'Ginásio Central', 'Campeonato aberto por categorias');
-        stmt.run('comp-2', 'Copa Metropolitana', '2026-08-05', 'Centro Esportivo', 'Categorias por faixa e peso');
+        const stmt = db.prepare(
+          'INSERT INTO competitions (id, name, date, location, description) VALUES (?, ?, ?, ?, ?)'
+        );
+        stmt.run(
+          'comp-1',
+          'Campeonato Estadual',
+          '2026-06-12',
+          'Ginásio Central',
+          'Campeonato aberto por categorias'
+        );
+        stmt.run(
+          'comp-2',
+          'Copa Metropolitana',
+          '2026-08-05',
+          'Centro Esportivo',
+          'Categorias por faixa e peso'
+        );
         stmt.finalize();
       }
     });
@@ -187,8 +234,10 @@ if (USE_PG) {
         const adminPassword = 'adminpass';
         const passwordHash = bcrypt.hashSync(adminPassword, 10);
         const createdAt = new Date().toISOString();
-        db.run(`INSERT INTO users (id, email, passwordHash, athleteId, role, createdAt) VALUES (?, ?, ?, ?, ?, ?)`,
-          [adminId, adminEmail, passwordHash, null, 'admin', createdAt]);
+        db.run(
+          `INSERT INTO users (id, email, passwordHash, athleteId, role, createdAt) VALUES (?, ?, ?, ?, ?, ?)`,
+          [adminId, adminEmail, passwordHash, null, 'admin', createdAt]
+        );
         console.log('Seeded admin user:', adminEmail);
       }
     });
